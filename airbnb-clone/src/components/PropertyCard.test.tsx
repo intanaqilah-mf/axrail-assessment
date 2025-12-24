@@ -94,4 +94,62 @@ describe('PropertyCard Component', () => {
     expect(image).toBeInTheDocument();
     expect(image.src).toContain('example.com/image.jpg');
   });
+
+  // Negative Test Cases
+  it('handles property with zero price', () => {
+    const freeProperty = { ...mockProperty, price: 0 };
+    render(<PropertyCard property={freeProperty} />);
+    expect(screen.getByText('$0')).toBeInTheDocument();
+  });
+
+  it('handles property with zero reviews', () => {
+    const noReviewsProperty = { ...mockProperty, reviews: 0 };
+    render(<PropertyCard property={noReviewsProperty} />);
+    expect(screen.getByText('(0)')).toBeInTheDocument();
+  });
+
+  it('handles property with empty amenities array', () => {
+    const noAmenitiesProperty = { ...mockProperty, amenities: [] };
+    render(<PropertyCard property={noAmenitiesProperty} />);
+    expect(screen.queryByText('WiFi')).not.toBeInTheDocument();
+  });
+
+  // Boundary Test Cases
+  it('handles property with maximum price value', () => {
+    const expensiveProperty = { ...mockProperty, price: 999999 };
+    render(<PropertyCard property={expensiveProperty} />);
+    expect(screen.getByText('$999999')).toBeInTheDocument();
+  });
+
+  it('handles property with very long title', () => {
+    const longTitleProperty = { ...mockProperty, title: 'A'.repeat(200) };
+    render(<PropertyCard property={longTitleProperty} />);
+    expect(screen.getByText('A'.repeat(200))).toBeInTheDocument();
+  });
+
+  it('handles property with rating at boundary (5.0)', () => {
+    const perfectRatingProperty = { ...mockProperty, rating: 5.0 };
+    render(<PropertyCard property={perfectRatingProperty} />);
+    expect(screen.getByText('5.0')).toBeInTheDocument();
+  });
+
+  // Exception Test Cases
+  it('handles property with negative price gracefully', () => {
+    const negativePriceProperty = { ...mockProperty, price: -100 };
+    render(<PropertyCard property={negativePriceProperty} />);
+    expect(screen.getByText('$-100')).toBeInTheDocument();
+  });
+
+  it('handles property with invalid rating (> 5)', () => {
+    const invalidRatingProperty = { ...mockProperty, rating: 6.5 };
+    render(<PropertyCard property={invalidRatingProperty} />);
+    expect(screen.getByText('6.5')).toBeInTheDocument();
+  });
+
+  it('handles property with missing image URL', () => {
+    const noImageProperty = { ...mockProperty, imageUrl: '' };
+    render(<PropertyCard property={noImageProperty} />);
+    const image = screen.getByAltText('Test Property') as HTMLImageElement;
+    expect(image).toBeInTheDocument();
+  });
 });

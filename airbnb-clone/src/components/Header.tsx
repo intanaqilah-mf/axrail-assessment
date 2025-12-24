@@ -7,6 +7,14 @@ interface HeaderProps {
 }
 
 const Header: React.FC<HeaderProps> = ({ userName = 'Guest' }) => {
+  // Sanitize userName: handle null, undefined, empty, whitespace, non-strings
+  const sanitizedName =
+    userName &&
+    typeof userName === 'string' &&
+    userName.trim()
+      ? userName
+      : 'Guest';
+
   return (
     <header className="header">
       <div className="header-container">
@@ -24,9 +32,9 @@ const Header: React.FC<HeaderProps> = ({ userName = 'Guest' }) => {
         </nav>
         <div className="header-user">
           <button className="user-button">
-            <span className="user-name">{userName}</span>
+            <span className="user-name">{sanitizedName}</span>
             <div className="user-avatar">
-              {userName.charAt(0).toUpperCase()}
+              {sanitizedName.charAt(0).toUpperCase()}
             </div>
           </button>
         </div>
